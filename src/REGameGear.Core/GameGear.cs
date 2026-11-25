@@ -11,13 +11,13 @@ public sealed class GameGear
 {
     private readonly bool _skipBootRom;
 
-    public GameGear(byte[]? biosRom, ICartridge cartridge, bool skipBootRom = false)
+    public GameGear(byte[]? biosRom, ICartridge cartridge, bool skipBootRom = false, bool smsMode = false)
     {
         _skipBootRom = skipBootRom;
         Cartridge = cartridge;
         Memory = new MemoryBus(biosRom, cartridge);
         Cpu = new Z80(Memory);
-        Vdp = new VdpType();
+        Vdp = new VdpType { IsSmsMode = smsMode };
         Psg = new Psg();
         Input = new GameGearInput();
         IoBus = new GameGearIoBus(Memory, Vdp, Psg, Input);
@@ -29,8 +29,8 @@ public sealed class GameGear
         }
     }
 
-    public GameGear(byte[]? biosRom, byte[] rom, bool skipBootRom = false)
-        : this(biosRom, CartridgeFactory.Create(rom), skipBootRom)
+    public GameGear(byte[]? biosRom, byte[] rom, bool skipBootRom = false, bool smsMode = false)
+        : this(biosRom, CartridgeFactory.Create(rom), skipBootRom, smsMode)
     {
     }
 

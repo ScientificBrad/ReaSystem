@@ -39,6 +39,11 @@ public sealed partial class Vdp
     public byte[] Cram { get; } = new byte[64];
     public byte[] Registers => _registers;
     public uint[] Framebuffer { get; } = new uint[Width * Height];
+    public uint[] SmsFramebuffer { get; } = new uint[256 * 192];
+    public bool IsSmsMode { get; set; }
+    public int ScreenWidth => IsSmsMode ? 256 : Width;
+    public int ScreenHeight => IsSmsMode ? 192 : Height;
+    public uint[] ActiveFramebuffer => IsSmsMode ? SmsFramebuffer : Framebuffer;
     public long CycleCount { get; private set; }
     public int CurrentLine => _currentLine;
 
@@ -52,6 +57,7 @@ public sealed partial class Vdp
         Array.Clear(Cram);
         Array.Clear(_registers);
         Array.Clear(Framebuffer);
+        Array.Clear(SmsFramebuffer);
         _registers[2] = 0xFF;
         _registers[5] = 0xFF;
         _registers[6] = 0xFF;
@@ -106,7 +112,11 @@ public sealed partial class Vdp
 
         if (_code == 3)
         {
-            if ((_address & 1) == 0)
+            if (IsSmsMode)
+            {
+                Cram[_address & 0x1F] = value;
+            }
+            else if ((_address & 1) == 0)
             {
                 _cramLatch = value;
             }

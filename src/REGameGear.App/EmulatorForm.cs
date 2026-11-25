@@ -20,8 +20,8 @@ public sealed class EmulatorForm : Form
     private const double TargetFps = 59.922743;
     private static readonly double FrameTicks = Stopwatch.Frequency / TargetFps;
 
-    private readonly Bitmap _frameBitmap = new(Vdp.Width, Vdp.Height, PixelFormat.Format32bppRgb);
-    private readonly int[] _pixelScratch = new int[Vdp.Width * Vdp.Height];
+    private Bitmap _frameBitmap = new(Vdp.Width, Vdp.Height, PixelFormat.Format32bppRgb);
+    private int[] _pixelScratch = new int[Vdp.Width * Vdp.Height];
     private readonly short[] _audioScratch = new short[4096];
     private readonly System.Windows.Forms.Timer _frameTimer;
     private readonly WaveOutAudio _audio;
@@ -129,11 +129,21 @@ public sealed class EmulatorForm : Form
     {
         SaveSram();
         byte[] rom = File.ReadAllBytes(romPath);
-        byte[]? bios = _useBios && BootRomLocator.TryLocate(out string biosPath) ? File.ReadAllBytes(biosPath) : null;
+        bool isSms = string.Equals(Path.GetExtension(romPath), ".sms", StringComparison.OrdinalIgnoreCase);
+        byte[]? bios = !isSms && _useBios && BootRomLocator.TryLocate(out string biosPath) ? File.ReadAllBytes(biosPath) : null;
 
-        _emulator = new GameGear(bios, rom, skipBootRom: bios is null);
+        _emulator = new GameGear(bios, rom, skipBootRom: bios is null, smsMode: isSms);
         _currentRomPath = romPath;
         LoadSram();
+
+        int w = _emulator.Vdp.ScreenWidth;
+        int h = _emulator.Vdp.ScreenHeight;
+        if (_frameBitmap.Width != w || _frameBitmap.Height != h)
+        {
+            _frameBitmap.Dispose();
+            _frameBitmap = new Bitmap(w, h, PixelFormat.Format32bppRgb);
+            _pixelScratch = new int[w * h];
+        }
 
         _paused = false;
         _lastTick = _clock.ElapsedTicks;
@@ -209,14 +219,14 @@ public sealed class EmulatorForm : Form
 
         if (rendered)
         {
-            UpdateBitmap(_emulator.Framebuffer);
+            UpdateBitmap(_emulator.Vdp.ActiveFramebuffer, _emulator.Vdp.ScreenWidth, _emulator.Vdp.ScreenHeight);
             Invalidate();
         }
     }
 
-    private void UpdateBitmap(uint[] framebuffer)
+    private void UpdateBitmap(uint[] framebuffer, int width, int height)
     {
-        var rect = new Rectangle(0, 0, Vdp.Width, Vdp.Height);
+        var rect = new Rectangle(0, 0, width, height);
         BitmapData data = _frameBitmap.LockBits(rect, ImageLockMode.WriteOnly, PixelFormat.Format32bppRgb);
         try
         {
@@ -245,9 +255,11 @@ public sealed class EmulatorForm : Form
             return;
         }
 
-        float scale = Math.Min((float)availW / Vdp.Width, (float)availH / Vdp.Height);
-        int drawW = Math.Max(1, (int)(Vdp.Width * scale));
-        int drawH = Math.Max(1, (int)(Vdp.Height * scale));
+        int screenW = _emulator.Vdp.ScreenWidth;
+        int screenH = _emulator.Vdp.ScreenHeight;
+        float scale = Math.Min((float)availW / screenW, (float)availH / screenH);
+        int drawW = Math.Max(1, (int)(screenW * scale));
+        int drawH = Math.Max(1, (int)(screenH * scale));
         int drawX = (availW - drawW) / 2;
         int drawY = top + (availH - drawH) / 2;
 
@@ -284,7 +296,17 @@ public sealed class EmulatorForm : Form
         switch (key)
         {
             case Keys.Enter:
-                _emulator.Input.Start = pressed;
+                if (_emulator.Vdp.IsSmsMode)
+                {
+                    if (pressed)
+                    {
+                        _emulator.Cpu.RequestNmi();
+                    }
+                }
+                else
+                {
+                    _emulator.Input.Start = pressed;
+                }
                 return true;
             case Keys.Up:
                 _emulator.Input.Up = pressed;

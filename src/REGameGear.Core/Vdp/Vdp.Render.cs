@@ -4,6 +4,15 @@ public sealed partial class Vdp
 {
     private uint GetColor(int index)
     {
+        if (IsSmsMode)
+        {
+            byte rawSms = Cram[index & 0x1F];
+            uint sr = (uint)((rawSms & 0x03) * 85);
+            uint sg = (uint)(((rawSms >> 2) & 0x03) * 85);
+            uint sb = (uint)(((rawSms >> 4) & 0x03) * 85);
+            return 0xFF000000u | (sr << 16) | (sg << 8) | sb;
+        }
+
         int offset = (index & 0x1F) * 2;
         ushort raw = (ushort)(Cram[offset] | (Cram[offset + 1] << 8));
         int r4 = raw & 0x0F;
@@ -22,6 +31,7 @@ public sealed partial class Vdp
 
         if (!displayEnabled)
         {
+            Array.Fill(SmsFramebuffer, backdrop, line * 256, 256);
             if (line >= ViewportY && line < ViewportY + Height)
             {
                 int rowOffset = (line - ViewportY) * Width;
@@ -40,6 +50,8 @@ public sealed partial class Vdp
                 _lineBuffer[x] = backdrop;
             }
         }
+
+        Array.Copy(_lineBuffer, 0, SmsFramebuffer, line * 256, 256);
 
         if (line >= ViewportY && line < ViewportY + Height)
         {
