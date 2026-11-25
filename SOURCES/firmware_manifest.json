@@ -1,0 +1,13 @@
+﻿{
+    "system":  "GameGear",
+    "status":  "VERIFIED_KNOWN_DUMP",
+    "originalFirmware":  true,
+    "redistributionPermission":  "Not verified; do not publish original firmware",
+    "type":  "Original optional Game Gear BIOS",
+    "path":  "D:\\Emulation\\GameGear\\BOOTROM\\bios.gg",
+    "size":  1024,
+    "md5":  "672e104c3be3a238301aceffc3b23fd6",
+    "sha256":  "8c8a21335038285cfa03dc076100c1f0bfadf3e4ff70796f11f3dfaaab60eee2",
+    "source":  "https://raw.githubusercontent.com/interface/retroarch_system/libretro/Sega%20-%20Game%20Gear/bios.gg",
+    "sourceBlobSha":  "493d31b1f7ab78b4c655d1e41046218c4c87fadf"
+}

@@ -1,0 +1,43 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{733D0BFC-D8ED-4DDA-810D-35C7E24E910E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "REGameGear.Core", "src\REGameGear.Core\REGameGear.Core.csproj", "{7C26CBA9-AB72-4450-98DF-6CF6EF2EE9CD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{1AFCA98B-40BE-4678-A463-70043F207C98}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "REGameGear.Tests", "tests\REGameGear.Tests\REGameGear.Tests.csproj", "{70A9F138-592C-426B-9B06-5F30737017BD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "REGameGear.App", "src\REGameGear.App\REGameGear.App.csproj", "{6F89CDEF-EB29-4AB3-9F6B-F26194F2D63A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7C26CBA9-AB72-4450-98DF-6CF6EF2EE9CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C26CBA9-AB72-4450-98DF-6CF6EF2EE9CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C26CBA9-AB72-4450-98DF-6CF6EF2EE9CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C26CBA9-AB72-4450-98DF-6CF6EF2EE9CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70A9F138-592C-426B-9B06-5F30737017BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70A9F138-592C-426B-9B06-5F30737017BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70A9F138-592C-426B-9B06-5F30737017BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70A9F138-592C-426B-9B06-5F30737017BD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6F89CDEF-EB29-4AB3-9F6B-F26194F2D63A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F89CDEF-EB29-4AB3-9F6B-F26194F2D63A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F89CDEF-EB29-4AB3-9F6B-F26194F2D63A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F89CDEF-EB29-4AB3-9F6B-F26194F2D63A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7C26CBA9-AB72-4450-98DF-6CF6EF2EE9CD} = {733D0BFC-D8ED-4DDA-810D-35C7E24E910E}
+		{70A9F138-592C-426B-9B06-5F30737017BD} = {1AFCA98B-40BE-4678-A463-70043F207C98}
+		{6F89CDEF-EB29-4AB3-9F6B-F26194F2D63A} = {733D0BFC-D8ED-4DDA-810D-35C7E24E910E}
+	EndGlobalSection
+EndGlobal
