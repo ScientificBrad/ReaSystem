@@ -130,9 +130,17 @@ public sealed class EmulatorForm : Form
         SaveSram();
         byte[] rom = File.ReadAllBytes(romPath);
         bool isSms = string.Equals(Path.GetExtension(romPath), ".sms", StringComparison.OrdinalIgnoreCase);
-        byte[]? bios = !isSms && _useBios && BootRomLocator.TryLocate(out string biosPath) ? File.ReadAllBytes(biosPath) : null;
+        bool isSmsBios = isSms && Path.GetFileName(romPath).Contains("[BIOS]", StringComparison.OrdinalIgnoreCase);
 
-        _emulator = new GameGear(bios, rom, skipBootRom: bios is null, smsMode: isSms);
+        if (isSmsBios)
+        {
+            _emulator = new GameGear(rom, (ICartridge?)null, skipBootRom: false, smsMode: true);
+        }
+        else
+        {
+            byte[]? bios = !isSms && _useBios && BootRomLocator.TryLocate(out string biosPath) ? File.ReadAllBytes(biosPath) : null;
+            _emulator = new GameGear(bios, rom, skipBootRom: bios is null, smsMode: isSms);
+        }
         _currentRomPath = romPath;
         LoadSram();
 

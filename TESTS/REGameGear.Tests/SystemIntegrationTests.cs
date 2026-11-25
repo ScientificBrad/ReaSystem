@@ -113,4 +113,30 @@ public sealed class SystemIntegrationTests
         Assert.False(gg.Memory.IsBiosMapped, $"PC=0x{gg.Cpu.PC:X4} MemCtrl=0x{gg.Memory.MemoryControl:X2} Halted={gg.Cpu.Halted} VdpReg1=0x{gg.Vdp.Registers[1]:X2}");
         Assert.Equal((byte)0x5A, gg.Memory.Read(0xC050));
     }
+
+    [Fact]
+    public void SonicSms_BootDiagnostic()
+    {
+        string romPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "ROMs", "[BIOS] Sonic The Hedgehog (Europe).sms"));
+        if (!File.Exists(romPath))
+        {
+            return;
+        }
+
+        byte[] rom = File.ReadAllBytes(romPath);
+        var gg = new GameGear(rom, (REGameGear.Core.Cartridge.ICartridge?)null, skipBootRom: false, smsMode: true);
+        var log = new System.Text.StringBuilder();
+
+        for (int f = 1; f <= 400; f++)
+        {
+            gg.RunFrame();
+            if (f == 60 || f == 120 || f == 180 || f == 240 || f == 300 || f == 360 || f == 400)
+            {
+                log.AppendLine($"F={f} PC=0x{gg.Cpu.PC:X4} SP=0x{gg.Cpu.SP:X4} IFF1={gg.Cpu.Iff1} Halted={gg.Cpu.Halted} MemCtrl=0x{gg.Memory.MemoryControl:X2} R0=0x{gg.Vdp.Registers[0]:X2} R1=0x{gg.Vdp.Registers[1]:X2} R10=0x{gg.Vdp.Registers[10]:X2} Irq={gg.Vdp.IrqLine} Op={gg.Memory.Read(gg.Cpu.PC):X2},{gg.Memory.Read((ushort)(gg.Cpu.PC + 1)):X2},{gg.Memory.Read((ushort)(gg.Cpu.PC + 2)):X2}");
+            }
+        }
+
+        Assert.True(gg.Cpu.Iff1 || gg.Cpu.PC != 0x2720, log.ToString());
+        Assert.NotEqual((ushort)0x2720, gg.Cpu.PC);
+    }
 }

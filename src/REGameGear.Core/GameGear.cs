@@ -11,7 +11,7 @@ public sealed class GameGear
 {
     private readonly bool _skipBootRom;
 
-    public GameGear(byte[]? biosRom, ICartridge cartridge, bool skipBootRom = false, bool smsMode = false)
+    public GameGear(byte[]? biosRom, ICartridge? cartridge, bool skipBootRom = false, bool smsMode = false)
     {
         _skipBootRom = skipBootRom;
         Cartridge = cartridge;
@@ -34,7 +34,7 @@ public sealed class GameGear
     {
     }
 
-    public ICartridge Cartridge { get; }
+    public ICartridge? Cartridge { get; }
     public MemoryBus Memory { get; }
     public GameGearIoBus IoBus { get; }
     public Z80 Cpu { get; }

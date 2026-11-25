@@ -5,34 +5,41 @@ namespace REGameGear.Core.Memory;
 public sealed class MemoryBus
 {
     private const int RamSize = 0x2000;
-    private const int BiosSize = 0x400;
+    private const int SmallBiosSize = 0x400;
 
     private readonly byte[] _ram = new byte[RamSize];
-    private readonly byte[]? _bios;
-    private readonly ICartridge _cartridge;
+    private readonly byte[]? _smallBios;
+    private readonly ICartridge? _biosCartridge;
+    private readonly ICartridge? _cartridge;
     private IIoPort? _io;
     private bool _biosMapped;
     private byte _memoryControl;
 
-    public MemoryBus(byte[]? biosRom, ICartridge cartridge)
+    public MemoryBus(byte[]? biosRom, ICartridge? cartridge)
     {
-        _cartridge = cartridge ?? throw new ArgumentNullException(nameof(cartridge));
-        _bios = biosRom is null ? null : CopyBios(biosRom);
-        _biosMapped = _bios is not null;
+        _cartridge = cartridge;
+        if (biosRom is not null)
+        {
+            if (biosRom.Length < SmallBiosSize)
+            {
+                throw new ArgumentException($"BIOS ROM must be at least {SmallBiosSize} bytes.", nameof(biosRom));
+            }
+
+            if (biosRom.Length == SmallBiosSize)
+            {
+                _smallBios = biosRom.ToArray();
+            }
+            else
+            {
+                _biosCartridge = CartridgeFactory.Create(biosRom);
+            }
+            _biosMapped = true;
+        }
     }
 
     public bool IsBiosMapped => _biosMapped;
     public byte MemoryControl => _memoryControl;
-
-    private static byte[] CopyBios(byte[] biosRom)
-    {
-        if (biosRom.Length < BiosSize)
-        {
-            throw new ArgumentException($"BIOS ROM must be at least {BiosSize} bytes.", nameof(biosRom));
-        }
-
-        return biosRom.AsSpan(0, BiosSize).ToArray();
-    }
+    private bool HasBios => _smallBios is not null || _biosCartridge is not null;
 
     public void AttachIo(IIoPort io)
     {
@@ -48,7 +55,7 @@ public sealed class MemoryBus
     public void SetMemoryControl(byte value)
     {
         _memoryControl = value;
-        if (_bios is not null)
+        if (HasBios)
         {
             _biosMapped = (value & 0x08) == 0;
         }
@@ -58,16 +65,24 @@ public sealed class MemoryBus
     {
         Array.Clear(_ram);
         _memoryControl = 0;
-        _biosMapped = _bios is not null;
+        _biosMapped = HasBios;
     }
 
     public byte Read(ushort address)
     {
         if (address < 0xC000)
         {
-            if (_biosMapped && _bios is not null && address < BiosSize)
+            if (_biosMapped)
             {
-                return _bios[address];
+                if (_smallBios is not null && address < SmallBiosSize)
+                {
+                    return _smallBios[address];
+                }
+
+                if (_biosCartridge is not null)
+                {
+                    return _biosCartridge.Read(address);
+                }
             }
 
             if ((_memoryControl & 0x40) != 0)
@@ -75,7 +90,7 @@ public sealed class MemoryBus
                 return 0xFF;
             }
 
-            return _cartridge.Read(address);
+            return _cartridge?.Read(address) ?? 0xFF;
         }
 
         return _ram[address & 0x1FFF];
@@ -85,12 +100,21 @@ public sealed class MemoryBus
     {
         if (address < 0xC000)
         {
-            if (_biosMapped && _bios is not null && address < BiosSize)
+            if (_biosMapped)
             {
-                return;
+                if (_smallBios is not null && address < SmallBiosSize)
+                {
+                    return;
+                }
+
+                if (_biosCartridge is not null)
+                {
+                    _biosCartridge.Write(address, value);
+                    return;
+                }
             }
 
-            _cartridge.Write(address, value);
+            _cartridge?.Write(address, value);
             return;
         }
 
@@ -98,7 +122,8 @@ public sealed class MemoryBus
 
         if (address >= 0xFFFC)
         {
-            _cartridge.Write(address, value);
+            _biosCartridge?.Write(address, value);
+            _cartridge?.Write(address, value);
         }
     }
 
