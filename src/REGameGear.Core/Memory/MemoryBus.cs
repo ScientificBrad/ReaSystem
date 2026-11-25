@@ -11,13 +11,18 @@ public sealed class MemoryBus
     private readonly byte[]? _bios;
     private readonly ICartridge _cartridge;
     private IIoPort? _io;
-    private bool _biosMapped = true;
+    private bool _biosMapped;
+    private byte _memoryControl;
 
     public MemoryBus(byte[]? biosRom, ICartridge cartridge)
     {
         _cartridge = cartridge ?? throw new ArgumentNullException(nameof(cartridge));
         _bios = biosRom is null ? null : CopyBios(biosRom);
+        _biosMapped = _bios is not null;
     }
+
+    public bool IsBiosMapped => _biosMapped;
+    public byte MemoryControl => _memoryControl;
 
     private static byte[] CopyBios(byte[] biosRom)
     {
@@ -37,15 +42,37 @@ public sealed class MemoryBus
     public void UnmapBios()
     {
         _biosMapped = false;
+        _memoryControl |= 0x08;
+    }
+
+    public void SetMemoryControl(byte value)
+    {
+        _memoryControl = value;
+        if (_bios is not null)
+        {
+            _biosMapped = (value & 0x08) == 0;
+        }
+    }
+
+    public void Reset()
+    {
+        Array.Clear(_ram);
+        _memoryControl = 0;
+        _biosMapped = _bios is not null;
     }
 
     public byte Read(ushort address)
     {
         if (address < 0xC000)
         {
-            if (_biosMapped && _bios is not null && address < 0x2000)
+            if (_biosMapped && _bios is not null && address < BiosSize)
             {
-                return _bios[address & 0x3FF];
+                return _bios[address];
+            }
+
+            if ((_memoryControl & 0x40) != 0)
+            {
+                return 0xFF;
             }
 
             return _cartridge.Read(address);
@@ -56,18 +83,23 @@ public sealed class MemoryBus
 
     public void Write(ushort address, byte value)
     {
-        if (address < 0x2000 && _biosMapped && _bios is not null)
-        {
-            return;
-        }
-
         if (address < 0xC000)
         {
+            if (_biosMapped && _bios is not null && address < BiosSize)
+            {
+                return;
+            }
+
             _cartridge.Write(address, value);
             return;
         }
 
         _ram[address & 0x1FFF] = value;
+
+        if (address >= 0xFFFC)
+        {
+            _cartridge.Write(address, value);
+        }
     }
 
     public byte In(byte port)
