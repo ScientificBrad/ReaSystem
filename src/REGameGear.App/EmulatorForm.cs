@@ -92,13 +92,13 @@ public sealed class EmulatorForm : Form
         };
         var pauseItem = new ToolStripMenuItem("&Pause / Resume", null, (_, _) => _paused = !_paused)
         {
-            ShortcutKeys = Keys.P
+            ShortcutKeys = Keys.Control | Keys.P
         };
         var exitItem = new ToolStripMenuItem("E&xit", null, (_, _) => Close());
 
         fileMenu.DropDownItems.AddRange(new ToolStripItem[] { openItem, resetItem, pauseItem, new ToolStripSeparator(), exitItem });
 
-        var muteItem = new ToolStripMenuItem("&Mute Audio") { CheckOnClick = true, ShortcutKeys = Keys.M };
+        var muteItem = new ToolStripMenuItem("&Mute Audio") { CheckOnClick = true, ShortcutKeys = Keys.Control | Keys.M };
         muteItem.CheckedChanged += (_, _) => _muted = muteItem.Checked;
 
         var biosItem = new ToolStripMenuItem("Use &BIOS ROM") { CheckOnClick = true, Checked = true };
@@ -250,7 +250,7 @@ public sealed class EmulatorForm : Form
         {
             using var brush = new SolidBrush(Color.LightGray);
             using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            string msg = "ReaGear - Sega Game Gear Emulator\n\nFile -> Open ROM (Ctrl+O) or drag and drop a .gg / .sms ROM\n\nControls: Arrows = D-Pad | Z = Button 1 | X = Button 2 | Enter = Start | P = Pause | M = Mute";
+            string msg = "ReaGear - Sega Game Gear Emulator\n\nFile -> Open ROM (Ctrl+O) or drag and drop a .gg / .sms ROM\n\nControls: Arrows = D-Pad | Z = Button 1 | X = Button 2 | Enter = Start/Pause | Ctrl+P = Pause | Ctrl+M = Mute";
             e.Graphics.DrawString(msg, Font, brush, new RectangleF(0, top, availW, availH), format);
             return;
         }
