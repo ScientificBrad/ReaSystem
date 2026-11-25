@@ -9,17 +9,29 @@ public static class BootRomLocator
 
     public static bool TryLocate(out string path)
     {
-        if (TryResolve(AppContext.BaseDirectory, out path))
+        if (TryWalkUp(AppContext.BaseDirectory, out path))
         {
             return true;
         }
 
-        return TryResolve(Environment.CurrentDirectory, out path);
+        return TryWalkUp(Environment.CurrentDirectory, out path);
     }
 
-    private static bool TryResolve(string root, out string path)
+    private static bool TryWalkUp(string startDir, out string path)
     {
-        path = Path.GetFullPath(Path.Combine(root, DefaultRelativePath));
-        return File.Exists(path);
+        DirectoryInfo? dir = new DirectoryInfo(startDir);
+        for (int i = 0; i < 8 && dir is not null; i++)
+        {
+            string candidate = Path.Combine(dir.FullName, DefaultRelativePath);
+            if (File.Exists(candidate))
+            {
+                path = Path.GetFullPath(candidate);
+                return true;
+            }
+            dir = dir.Parent;
+        }
+
+        path = string.Empty;
+        return false;
     }
 }
