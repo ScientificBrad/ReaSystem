@@ -9,15 +9,19 @@ namespace REGameGear.Core;
 
 public sealed class GameGear
 {
+    private readonly bool _skipBootRom;
+
     public GameGear(byte[]? biosRom, ICartridge cartridge, bool skipBootRom = false)
     {
+        _skipBootRom = skipBootRom;
         Cartridge = cartridge;
         Memory = new MemoryBus(biosRom, cartridge);
         Cpu = new Z80(Memory);
         Vdp = new VdpType();
         Psg = new Psg();
         Input = new GameGearInput();
-        Memory.AttachIo(Input);
+        IoBus = new GameGearIoBus(Memory, Vdp, Psg, Input);
+        Memory.AttachIo(IoBus);
 
         if (skipBootRom)
         {
@@ -32,6 +36,7 @@ public sealed class GameGear
 
     public ICartridge Cartridge { get; }
     public MemoryBus Memory { get; }
+    public GameGearIoBus IoBus { get; }
     public Z80 Cpu { get; }
     public VdpType Vdp { get; }
     public Psg Psg { get; }
@@ -39,12 +44,28 @@ public sealed class GameGear
     public uint[] Framebuffer => Vdp.Framebuffer;
     public long TotalCycles { get; private set; }
 
+    public void Reset()
+    {
+        Memory.Reset();
+        if (_skipBootRom)
+        {
+            Memory.UnmapBios();
+        }
+        IoBus.Reset();
+        Cpu.Reset();
+        Vdp.Reset();
+        Psg.Reset();
+        TotalCycles = 0;
+    }
+
     public int RunInstruction()
     {
+        Cpu.IntLine = Vdp.IrqLine;
         int cycles = Cpu.Step();
         Memory.Tick(cycles);
         Vdp.Tick(cycles);
         Psg.Tick(cycles);
+        Cpu.IntLine = Vdp.IrqLine;
         TotalCycles += cycles;
         return cycles;
     }

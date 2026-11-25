@@ -4,6 +4,7 @@ namespace REGameGear.Core.Peripherals;
 
 public sealed class GameGearInput : IIoPort
 {
+    public bool ExportRegion { get; set; } = true;
     public bool Start { get; set; }
     public bool Up { get; set; }
     public bool Down { get; set; }
@@ -14,49 +15,33 @@ public sealed class GameGearInput : IIoPort
 
     public byte Read(byte port)
     {
-        if (port != 0xDC)
+        if (port == 0x00)
         {
-            return 0xFF;
+            byte value = 0xBF;
+            if (ExportRegion)
+            {
+                value |= 0x40;
+            }
+            if (Start)
+            {
+                value &= 0x7F;
+            }
+            return value;
         }
 
-        byte value = 0xFF;
-
-        if (Start)
+        if (port == 0xDC || port == 0xC0)
         {
-            value &= 0xFE;
+            byte value = 0xFF;
+            if (Up) value &= 0xFE;
+            if (Down) value &= 0xFD;
+            if (Left) value &= 0xFB;
+            if (Right) value &= 0xF7;
+            if (Button1) value &= 0xEF;
+            if (Button2) value &= 0xDF;
+            return value;
         }
 
-        if (Up)
-        {
-            value &= 0xFD;
-        }
-
-        if (Down)
-        {
-            value &= 0xFB;
-        }
-
-        if (Left)
-        {
-            value &= 0xF7;
-        }
-
-        if (Right)
-        {
-            value &= 0xEF;
-        }
-
-        if (Button1)
-        {
-            value &= 0xDF;
-        }
-
-        if (Button2)
-        {
-            value &= 0xBF;
-        }
-
-        return value;
+        return 0xFF;
     }
 
     public void Write(byte port, byte value)

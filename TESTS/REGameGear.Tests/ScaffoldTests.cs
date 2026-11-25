@@ -50,7 +50,7 @@ public sealed class ScaffoldTests
             Button1 = true
         };
 
-        Assert.Equal((byte)0xDF, input.Read(0xDC));
+        Assert.Equal((byte)0xEF, input.Read(0xDC));
         Assert.Equal((byte)0xFF, input.Read(0x00));
     }
 

@@ -6,9 +6,10 @@ namespace REGameGear.App;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new EmulatorForm());
+        string? romPath = args.Length > 0 ? args[0] : null;
+        Application.Run(new EmulatorForm(romPath));
     }
 }
