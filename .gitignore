@@ -1,6 +1,5 @@
-# Keep firmware dumps and game cartridge images private.
 /BOOTROM/*
 /ROMs/*
-/TEST_ROMs/*
-/SOURCES/firmware_download_log.json
 artifacts/
+Release/*.exe
+Release/*.pdb
