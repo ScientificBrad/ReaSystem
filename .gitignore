@@ -1,5 +1,8 @@
 /BOOTROM/*
-/ROMs/*
+/roms/*
+/ROMS/*
 artifacts/
-Release/*.exe
-Release/*.pdb
+releases/*.exe
+releases/*.pdb
+*.sav
+*.rms
