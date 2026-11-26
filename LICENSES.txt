@@ -1,0 +1,7 @@
+ReaMaster — Sega Master System Emulator
+Copyright (c) 2026 BJ Studios
+
+This software is provided as-is for personal and educational use.
+Sega, Sega Master System, and all game titles shown in screenshots are
+trademarks of their respective owners. No copyrighted BIOS or commercial
+ROM images are distributed with ReaMaster.
